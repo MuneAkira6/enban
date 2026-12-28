@@ -71,9 +71,7 @@ MakeMKV and check. Settings (<kbd>⌘</kbd> <kbd>,</kbd>) shows which library is
 from Homebrew or any other library with the same interface. libaacs needs keys that you supply, and some drives reject
 its certificate.
 
-I have only checked that two encrypted discs start playing this way, so please
-[tell me](https://github.com/MuneAkira6/enban/issues) how yours goes. Whether you may do this depends on the law where
-you live.
+Whether you may do this depends on the law where you live.
 
 ## Shortcuts
 

@@ -58,7 +58,7 @@ gh attestation verify Enban-*.dmg --repo MuneAkira6/enban
 
 如果 Enban 說保護後端打不開這張光碟，多半是試用期或註冊碼到期了，請打開 MakeMKV 看一下。設定（<kbd>⌘</kbd> <kbd>,</kbd>）裡會顯示目前用的是哪個函式庫，也可以換成 Homebrew 的 libaacs，或是介面相同的其他函式庫。libaacs 要自己準備金鑰，有些光碟機會拒絕它的憑證。
 
-這個方法我只確認過兩張加密光碟能開始播放。你的光碟播得如何，歡迎到 [Issues](https://github.com/MuneAkira6/enban/issues) 告訴我。能不能這樣使用，要看你所在地的法律。
+能不能這樣使用，要看你所在地的法律。
 
 ## 快速鍵
 

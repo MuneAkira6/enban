@@ -58,7 +58,7 @@ gh attestation verify Enban-*.dmg --repo MuneAkira6/enban
 
 如果提示「保护后端打不开这张碟」，多半是试用期或注册码到期了，打开 MakeMKV 看一下。设置（<kbd>⌘</kbd> <kbd>,</kbd>）里能看到现在用的是哪个库，也可以换成 Homebrew 的 libaacs，或接口相同的其他库。libaacs 要自己准备密钥，有些光驱会拒绝它的证书。
 
-这个办法我只确认了两张加密碟能开始放。你的碟放得怎么样，欢迎到 [Issues](https://github.com/MuneAkira6/enban/issues) 告诉我。能不能这样用，要看你所在地的法律。
+能不能这样用，要看你所在地的法律。
 
 ## 快捷键
 
