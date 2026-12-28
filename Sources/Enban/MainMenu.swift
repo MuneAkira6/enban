@@ -1,6 +1,6 @@
 import AppKit
 
-/// 菜单栏。改了快捷键要连 README 的表一起改。
+/// 菜单栏。改了快捷键要连四份 README 的表一起改。
 enum MainMenu {
     static func build(target: AppDelegate, functions: FunctionMenu) -> NSMenu {
         let bar = NSMenu()

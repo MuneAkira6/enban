@@ -12,3 +12,4 @@ macOS 蓝光播放器：放 BDMV 文件夹或 macOS 已挂载的 BD，碟上的�
 - 不装 Xcode 也能编译：Command Line Tools 和 SwiftPM。
 - 真碟的名字、本机路径不写进提交。
 - 文档、注释、提交说明用简体中文；`README.md`、`CONTRIBUTING.md`、issue 模板、发版说明用英文。
+- README 有英文、日文、简体、繁体四份，改一份要四份一起改。
