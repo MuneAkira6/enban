@@ -1,0 +1,39 @@
+name: Bug report
+description: A disc does not play, looks wrong, or the app misbehaves
+body:
+  - type: markdown
+    attributes:
+      value: English, Japanese and Chinese are all fine. 日本語・中文でもどうぞ。
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+      description: Include the exact message if Enban showed one. A screenshot helps.
+    validations:
+      required: true
+  - type: textarea
+    id: disc
+    attributes:
+      label: The disc
+      description: Title and region or edition. A disc in a drive, or a folder on a drive? Is it encrypted, and if so, which library is chosen in Settings?
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      placeholder: Enban 0.1.0, macOS 27.3, Mac mini M6
+    validations:
+      required: true
+  - type: dropdown
+    id: vlc
+    attributes:
+      label: Does the same disc play in VLC 3?
+      options: ["Yes", "No", "Not tried"]
+  - type: textarea
+    id: log
+    attributes:
+      label: Log
+      description: |
+        Quit Enban, run `open --env ENBAN_LOG=/tmp/enban.log -a Enban`, reproduce the problem, then attach `/tmp/enban.log`.
+        Disc names and your folder names are left out of the log. Please do not post keys.

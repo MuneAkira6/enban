@@ -1,0 +1,9 @@
+.DS_Store
+.build/
+.vscode/
+/vendor/
+/build/
+/dist/
+__pycache__/
+CLAUDE.local.md
+.claude/settings.local.json
