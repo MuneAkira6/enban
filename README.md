@@ -77,7 +77,7 @@ you live.
 
 ## Build it yourself
 
-With Xcode 27 or its Command Line Tools:
+With Xcode 26 or later, or just its Command Line Tools:
 
 ```sh
 git clone https://github.com/MuneAkira6/enban.git && cd enban
