@@ -9,7 +9,7 @@ and it starts the way it does on a standalone player: opening, menu, then whatev
 
 *Enban* (円盤) is Japanese for *disc*. It is what fans there call a DVD or Blu-ray release, and also half of the word for
 a flying saucer. I wrote it to replace Macgo's Blu-ray Player Pro, which has been discontinued. The layout and the
-shortcuts follow that player; the code and the artwork are my own.
+shortcuts follow that player; none of its code or artwork is used.
 
 - **Menus work** with the mouse or the arrow keys, including pop-up menus over the film.
 - **Colours match QuickTime Player.** On test patches the two differ by at most 1 of 255 levels.
