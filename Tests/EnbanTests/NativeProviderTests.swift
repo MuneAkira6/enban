@@ -100,8 +100,9 @@ import Testing
 
     /// 选了哪个后端是从路径反推的，存进去再读出来要还是它。
     @Test func backendChoiceSurvivesSaving() throws {
-        let name = "enban-backend-\(UUID().uuidString)"
+        let name = "enban-backend-test"   // 系统会留下一个空文件，名字固定才不会越积越多
         let defaults = try #require(UserDefaults(suiteName: name))
+        defaults.removePersistentDomain(forName: name)
         defer { defaults.removePersistentDomain(forName: name) }
 
         // 从没设过：用装着的；都没装也指向 MakeMKV，提示才说得出缺什么
