@@ -229,7 +229,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
         self.disc = disc
         functions.playlists = playlists
         window.withdrawResume()
-        player.open(disc, identifier: identifier)
+        player.open(disc, identifier: identifier, playlists: playlists)
         if case .readyWithMissingStreams(let files) = openState {
             present(.missingStreams(files))
         }

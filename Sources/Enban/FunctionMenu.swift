@@ -13,7 +13,7 @@ protocol PlayerMenuControlling: AnyObject {
 /// 播放流程测试所需的完整控制面。真实 Player 和无 libVLC 的测试播放器都实现这份协议。
 protocol PlaybackControlling: PlayerMenuControlling {
     var onChange: (_ old: PlayerState, _ new: PlayerState) -> Void { get set }
-    func open(_ disc: Disc, identifier: String)
+    func open(_ disc: Disc, identifier: String, playlists: [Playlist])
     func resume(title: Int, time: Int64)
 }
 
@@ -129,8 +129,7 @@ final class FunctionMenu: NSObject, NSMenuDelegate {
         return Locale.current.localizedString(forLanguageCode: code)
     }
 
-    /// libVLC 不说在放哪个播放列表，用标题长度认。
     private func playlist(length: Int64, where hasTrack: (Playlist) -> Bool) -> Playlist? {
-        playlists.first { abs($0.duration - length) < 50 && hasTrack($0) }
+        playlists.first { $0.lasts(length) && hasTrack($0) }
     }
 }

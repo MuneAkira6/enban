@@ -22,9 +22,9 @@ struct ResumeStore {
 
     func position(for disc: String) -> Position? { all[disc] }
 
-    /// 开头和结尾各一分钟不算：没开始看，或者已经看完了。
+    /// 开头和结尾各一分钟不算：没开始看，或者已经看完了。不到两分钟的片段不记，也不能把正片的位置抹掉。
     func record(_ disc: String, title: Int, time: Int64, length: Int64, at date: Date = .now) {
-        guard time > 60_000 else { return }
+        guard time > 60_000, length > 120_000 else { return }
         var list = all
         list[disc] = length - time > 60_000 ? Position(title: title, time: time, saved: date) : nil
         if list.count > Self.limit, let oldest = list.min(by: { $0.value.saved < $1.value.saved }) { list[oldest.key] = nil }

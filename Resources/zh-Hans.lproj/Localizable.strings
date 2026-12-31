@@ -112,3 +112,5 @@
 "BD+ discs need both." = "BD+ 的碟两个都要。";
 "Encrypted discs cannot be played." = "加密的碟放不了。";
 "Only for encrypted discs. Applies the next time you open a disc." = "只有加密的碟用得到，下次打开碟时生效。";
+"Opening:" = "片头：";
+"Skip warnings and logos" = "跳过警告和 LOGO";

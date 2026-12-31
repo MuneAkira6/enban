@@ -17,6 +17,7 @@ It runs natively on Apple silicon.
 - **Deinterlacing only where the picture needs it.** Most 1080i concert discs I have hold progressive pictures. Leaving
   those alone cuts the power used for playback from 6.4 W to 0.65 W on my M6 Mac mini.
 - **Picks up where you left off**, even on discs that do not allow jumping to a title.
+- **Skips the copyright warnings and logos** at the start if you turn that on in Settings.
 - The interface is in English, Japanese and Simplified Chinese.
 
 ## A replacement for Blu-ray Player Pro
@@ -90,7 +91,7 @@ Whether you may do this depends on the law where you live.
 
 - Blu-ray can only jump to certain frames, so 5 seconds is really 5.0 to 5.4.
 - There is no automatic update. Watch this repository's releases to hear about new versions.
-- Some discs forbid skipping the warnings or opening the menu during them. Enban tells you when the disc says no.
+- Some discs do not let you open the menu during the warnings. Enban tells you when the disc says no.
 
 ## Build it yourself
 

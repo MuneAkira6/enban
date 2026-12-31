@@ -16,6 +16,40 @@ import Testing
     }
 }
 
+@Suite struct SegmentTests {
+    /// 4 个标题的碟，0 号是顶层菜单，3 号是 First Play，只有 title 放过。
+    private func segment(_ title: Int, _ length: Int64, isMenu: Bool = false, playlists: [Playlist] = []) -> Segment {
+        let titles = (0...3).map { DiscTitle(name: nil, length: $0 == title ? length : 0, isMenu: $0 == 0 || $0 == title && isMenu) }
+        return Segment(title: title, titles: titles, playlists: playlists)
+    }
+
+    /// 在 First Play 里、First Play 标成菜单类、在普通标题里，真碟上三种都有。
+    @Test func notice() {
+        #expect(segment(3, 38_038) == .notice)
+        #expect(segment(3, 31_031, isMenu: true) == .notice)
+        #expect(segment(1, 11_611) == .notice)
+    }
+
+    @Test func content() {
+        #expect(segment(0, 30_000) == .content)
+        #expect(segment(2, 0, isMenu: true) == .content)
+        #expect(segment(1, 7_464_424) == .content)
+        #expect(segment(3, 7_464_424) == .content)
+    }
+
+    @Test func languageMenuInTheOpening() {
+        var languages = Playlist(data: Data())
+        (languages.duration, languages.hasMenu) = (20_020, true)
+        #expect(segment(3, 20_021, playlists: [languages]) == .menu)
+        #expect(segment(3, 38_038, playlists: [languages]) == .notice)
+    }
+
+    @Test func unknown() {
+        #expect(segment(3, 0) == .unknown)
+        #expect(Segment(title: -1, titles: [], playlists: []) == .unknown)
+    }
+}
+
 @Suite struct TimeTextTests {
     @Test(arguments: [(0, "0:00:00"), (59_999, "0:00:59"), (5_025_000, "1:23:45"), (-1, "0:00:00")] as [(Int64, String)])
     func format(ms: Int64, expected: String) { #expect(TimeText.string(ms) == expected) }
@@ -378,6 +412,9 @@ import Testing
         #expect(list.duration == 33_033)
         #expect(list.audio == [0x1100: AudioFormat(coding: 0x80, channels: 3, rate: 1, language: "jpn")])
         #expect(list.audio[0x1100]?.label == "LPCM 2.0")
+        #expect(!list.hasMenu)
+        // 流表里「菜单」的条数改成 1
+        #expect(Playlist(data: data(Self.real.replacingOccurrences(of: "2e0000010100000000", with: "2e0000010100010000"))).hasMenu)
     }
 
     /// 同一份，第一段的流表后面加一条英语图形字幕（PID 0x1200）。
@@ -423,6 +460,14 @@ import Testing
         #expect(store.position(for: "a")?.time == 3_600_000)
         store.record("a", title: 1, time: 7_170_000, length: 7_200_000)
         #expect(store.position(for: "a") == nil)
+    }
+
+    /// 跳过开场时会一下到末尾，不能当成看完了。
+    @Test func shortClipKeepsThePosition() {
+        let store = store()
+        store.record("a", title: 1, time: 3_600_000, length: 7_200_000)
+        store.record("a", title: 3, time: 89_000, length: 90_000)
+        #expect(store.position(for: "a")?.time == 3_600_000)
     }
 
     @Test func oldestIsDropped() {

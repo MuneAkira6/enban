@@ -112,3 +112,5 @@
 "BD+ discs need both." = "BD+のディスクには両方必要です。";
 "Encrypted discs cannot be played." = "暗号化されたディスクは再生できません。";
 "Only for encrypted discs. Applies the next time you open a disc." = "暗号化されたディスク用です。次にディスクを開くときから有効です。";
+"Opening:" = "冒頭：";
+"Skip warnings and logos" = "注意書きとロゴをスキップ";

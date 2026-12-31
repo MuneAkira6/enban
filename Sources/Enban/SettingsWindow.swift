@@ -1,13 +1,14 @@
 import AppKit
 import UniformTypeIdentifiers
 
-/// 设置窗口。只有一项：受保护的碟用哪个后端放。存在哪、怎么认，见 `Backend`。
+/// 设置窗口。两项：跳不跳片头，受保护的碟用哪个后端放（`Backend`）。
 ///
 /// 单页窗口的规矩照 Apple HIG「Settings」；「列出认得的，末尾放其他…，取消就退回原来的」照 Transmission 的下载位置；
 /// 尺寸照 NetNewsWire 的 GeneralPreferencesView.xib 量的：标签靠右、离控件 8，控件宽 279，四周 20。
 final class SettingsWindow: NSWindow, NSWindowDelegate {
     private static let width = 279.0
 
+    private let skip = NSButton(checkboxWithTitle: tr("Skip warnings and logos"), target: nil, action: nil)
     private let popup = NSPopUpButton()
     private let note = NSTextField(wrappingLabelWithString: "")
     private let makeMKV = NSButton(title: "", target: nil, action: nil)
@@ -22,6 +23,8 @@ final class SettingsWindow: NSWindow, NSWindowDelegate {
         collectionBehavior = [.moveToActiveSpace, .fullScreenAuxiliary]   // 主窗口全屏时也开在同一个画面上
         delegate = self
 
+        skip.target = self
+        skip.action = #selector(toggleSkip)
         popup.target = self
         popup.action = #selector(selectBackend)
         popup.setAccessibilityLabel(tr("Protection backend:"))
@@ -36,6 +39,7 @@ final class SettingsWindow: NSWindow, NSWindowDelegate {
         grid.rowSpacing = 8
         grid.rowAlignment = .firstBaseline
         grid.column(at: 0).xPlacement = .trailing
+        grid.addRow(with: [NSTextField(labelWithString: tr("Opening:")), skip]).bottomPadding = 12
         grid.addRow(with: [NSTextField(labelWithString: tr("Protection backend:")), popup])
         for (tag, kind) in ProtectionKind.allCases.enumerated() {
             let file = files[kind]!
@@ -73,6 +77,7 @@ final class SettingsWindow: NSWindow, NSWindowDelegate {
     func windowDidBecomeKey(_ notification: Notification) { reload() }
 
     private func reload() {
+        skip.state = UserDefaults.standard.bool(forKey: "skipOpening") ? .on : .off
         let paths = Backend.paths(), current = Backend(paths: paths), providers = NativeProviders(paths: paths)
         popup.removeAllItems()
         for backend in Backend.allCases where backend != .libaacs || backend.isInstalled || backend == current {
@@ -97,6 +102,11 @@ final class SettingsWindow: NSWindow, NSWindowDelegate {
         let top = frame.maxY
         setContentSize(contentView?.fittingSize ?? .zero)
         setFrameTopLeftPoint(NSPoint(x: frame.minX, y: top))   // 变高变矮时标题栏不动
+    }
+
+    @objc private func toggleSkip() {
+        UserDefaults.standard.set(skip.state == .on, forKey: "skipOpening")
+        Trace.write("skipOpening \(skip.state == .on)")
     }
 
     @objc private func selectBackend() {

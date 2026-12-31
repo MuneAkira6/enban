@@ -43,6 +43,27 @@ struct PlayerState: Equatable {
     var isSeekable: Bool { isActive && !inMenu && length > 0 }
 }
 
+/// 现在放的这一段是什么。片头不一定在 First Play 里，不能只认标题号（`docs/事实.md`「开场」）。
+enum Segment {
+    /// 还不知道多长。
+    case unknown
+    /// 警告、LOGO 之类的短片。
+    case notice
+    /// 开场里的菜单，比如选语言。
+    case menu
+    /// 顶层菜单或正片。
+    case content
+
+    init(title: Int, titles: [DiscTitle], playlists: [Playlist]) {
+        guard titles.indices.contains(title) else { self = .unknown; return }
+        let length = titles[title].length, isFirstPlay = title == titles.count - 1
+        if titles[title].isMenu, !isFirstPlay { self = .content }   // 有的碟把 First Play 也标成菜单类
+        else if length == 0 { self = .unknown }
+        else if length >= 120_000 { self = .content }
+        else { self = playlists.contains { $0.hasMenu && $0.lasts(length) } ? .menu : .notice }
+    }
+}
+
 enum Chapters {
     /// 上一章落在哪：进入本章不到 3 秒去上一章，否则回本章开头。
     static func previous(from chapter: Int, at time: Int64, starts: [Int64]) -> Int {

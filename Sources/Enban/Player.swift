@@ -70,6 +70,9 @@ final class Player {
     private var popupKeyTime = -10.0   // 上次按可能打开弹出菜单的键
     private var overlayTime = -10.0    // 上次 VLC 说开始画菜单
     private var popupTitle = -1        // 在哪个标题里打开过弹出菜单
+    private var playlists: [Playlist] = []
+    private var isOpening = false      // 从碟的开场放起，还没到菜单或正片
+    private var isNewSegment = false   // 播放列表刚开始，还没判断要不要跳过
 
     /// 要一直留着：读端一关，VLC 那边再写就会收到 SIGPIPE。
     private let menuTrace = Player.traceMenus()
@@ -104,7 +107,7 @@ final class Player {
             guard let context else { return }
             let player = Unmanaged<Player>.fromOpaque(context).takeUnretainedValue()
             // 播放列表一重新开始就会来这个事件，同一个标题也来。碟这时会把弹出菜单关掉
-            player.queue.async { player.live.isPopupOpen = false }
+            player.queue.async { (player.live.isPopupOpen, player.isNewSegment) = (false, true) }
         }, me)
         menuTrace?.readabilityHandler = { [weak self] handle in
             // 碟自己关掉弹出菜单（按了菜单里的「关闭」）时，只有这一行看得出来
@@ -135,10 +138,11 @@ final class Player {
     // MARK: 开关
 
     /// 从碟的开场放起。正在放别的就换掉。
-    func open(_ disc: Disc, identifier: String) {
+    func open(_ disc: Disc, identifier: String, playlists: [Playlist]) {
         let location = "bluray://" + (disc.root.path.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? "")
         queue.async { [self] in
             currentDiscPath = disc.root
+            self.playlists = playlists
             guard let media = libvlc_media_new_location(vlc, location) else {
                 Trace.diagnostic(component: "libVLC", path: currentDiscPath, returnStatus: "media_not_created", failureStage: "open")
                 fail(.playbackFailed)
@@ -303,7 +307,7 @@ final class Player {
     /// 碟不允许时没有返回值，只在日志里有一句，见 `received`。
     func setTitle(_ title: Int) {
         command { [self] in
-            if title == 0 { pendingResume?.isWaiting = true } else { pendingResume = nil }   // 回菜单多半是去选要接着看的那个
+            if title == 0 { pendingResume?.isWaiting = true } else { (pendingResume, isOpening) = (nil, false) }   // 回菜单多半是去选要接着看的那个
             if live.phase == .paused { release() }
             libvlc_media_player_set_title(mp, Int32(title))
         }
@@ -315,6 +319,7 @@ final class Player {
     func playFromBeginning() {
         command { [self] in
             pendingResume = nil
+            (isOpening, isNewSegment) = (true, false)   // 等碟真的换过去再判断
             if live.phase == .paused { release() }
             libvlc_media_player_set_title(mp, Int32(live.titles.count - 1))
         }
@@ -397,6 +402,7 @@ final class Player {
         live = PlayerState()
         live.disc = disc
         live.phase = .opening
+        (isOpening, isNewSegment) = (true, true)
         pendingResume = nil
         pausedJump = nil
         videoOutputSeen = false
@@ -479,8 +485,29 @@ final class Player {
         let time = clock.read(max(0, libvlc_media_player_get_time(mp)), at: now, isPlaying: live.phase == .playing)
         live.time = min(time, live.length)
         readTracks()
+        skipOpening()
         continueResume()
         publish()
+    }
+
+    /// 设置里开了「跳过片头」时，把开场的每一段跳到末尾，之后去哪仍由碟决定。
+    private func skipOpening() {
+        guard isOpening, isNewSegment, live.phase == .playing, UserDefaults.standard.bool(forKey: "skipOpening") else { return }
+        switch segment {
+        case .unknown: return
+        case .notice: finishSegment()
+        case .menu: break
+        case .content: isOpening = false
+        }
+        isNewSegment = false
+    }
+
+    private var segment: Segment { Segment(title: live.title, titles: live.titles, playlists: playlists) }
+
+    /// 跳到当前标题的末尾。开场时碟不许换标题、回菜单，跳时间不受限制。正好等于长度时 libbluray 不跳，所以早一点。
+    private func finishSegment() {
+        Trace.write("segment skipped title \(live.title) length \(live.titles[live.title].length)")
+        libvlc_media_player_set_time(mp, live.titles[live.title].length - 300)
     }
 
     private func continueResume() {
@@ -493,12 +520,12 @@ final class Player {
         }
         guard !plan.isWaiting, now - plan.lastAction > 2, live.titles.indices.contains(live.title) else { return }
         plan.lastAction = now
-        let current = live.titles[live.title]
         if !live.inMenu, plan.attempted.insert(live.title).inserted {
             libvlc_media_player_set_title(mp, Int32(plan.title))
-        } else if live.title == live.titles.count - 1 || !live.inMenu, current.length < 120_000 {
-            // 开场的警告和 LOGO
-            if current.length > 0 { libvlc_media_player_set_time(mp, current.length - 300) }
+        } else if segment == .notice {
+            finishSegment()
+        } else if segment == .unknown {
+            // 过一会儿再看
         } else if live.inMenu, plan.enterCount < 8 {
             // 菜单的开场动画放完之前不收按键，所以要多按几次
             plan.enterCount += 1

@@ -61,7 +61,7 @@ import Testing
         private(set) var phaseHistory: [PlayerState.Phase] = []
         var onChange: (_ old: PlayerState, _ new: PlayerState) -> Void = { _, _ in }
 
-        func open(_ disc: Disc, identifier: String) {
+        func open(_ disc: Disc, identifier: String, playlists: [Playlist]) {
             opened += 1
             update {
                 state = PlayerState()
@@ -140,7 +140,7 @@ import Testing
             }
 
             self.disc = disc
-            player.open(disc, identifier: disc.identifier)
+            player.open(disc, identifier: disc.identifier, playlists: disc.playlists)
             resumeOffer = positions.position(for: disc.identifier)
             if case .readyWithMissingStreams(let files) = openState {
                 prompt = PlaybackPromptCatalog.forProblem(.missingStreams(files))

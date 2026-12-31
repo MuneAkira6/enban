@@ -10,6 +10,11 @@ struct Playlist: Equatable {
     var audio: [Int: AudioFormat] = [:]
     /// 第一段里各条字幕的语言，键也是 PID。
     var subtitles: [Int: String] = [:]
+    /// 第一段里有菜单（按钮）。
+    var hasMenu = false
+
+    /// libVLC 不说在放哪个播放列表，只能用标题的长度认。
+    func lasts(_ length: Int64) -> Bool { abs(duration - length) < 50 }
 
     /// 坏了的文件读到哪算哪。
     init(data: Data) {
@@ -32,6 +37,7 @@ struct Playlist: Equatable {
                 let table = item + 34 + (angles > 0 ? 2 + (angles - 1) * 10 : 0)
                 var stream = table + 16
                 let videoCount = number(table + 4, 1) ?? 0, audioCount = number(table + 5, 1) ?? 0
+                hasMenu = (number(table + 7, 1) ?? 0) > 0
                 for i in 0..<(videoCount + audioCount + (number(table + 6, 1) ?? 0)) {
                     // 两小块：流在哪（PID），流是什么（编码等），各自开头是长度
                     guard let entry = number(stream, 1), let kind = number(stream + 1, 1),

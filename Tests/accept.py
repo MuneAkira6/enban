@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""验收（docs/SPEC.md 的 V1〜V11）里能自动跑的。静音，在后台开 app，截窗口取像素；会用真鼠标的在函数说明里写了「占屏幕」。
+"""验收（docs/SPEC.md 的 V1〜V13）里能自动跑的。静音，在后台开 app，截窗口取像素；会用真鼠标的在函数说明里写了「占屏幕」。
 
 用法：python3 Tests/accept.py <项> [参数…]    先 sh scripts/build-app.sh
 每次都拷一份 app、换个标识来跑：设置和平时用的分开，跑到一半重新编译、同时跑几项都不影响。
@@ -717,6 +717,39 @@ def v11(encrypted):
         print("提示", alerts, "退出", seconds, "秒")
         ok = ok and all(s for _, s in steps) and not alerts and seconds is not None and seconds < 2
     print("PASS" if ok else "FAIL")
+
+
+def v13(root, parallel="3"):
+    """跳过片头：root 下面每张碟，设置关着、开着各打开一次，最先到的菜单或正片要是同一个标题。"""
+    from concurrent.futures import ThreadPoolExecutor
+    import threading
+    discs = sorted(folder for folder, inner, _ in os.walk(root) if os.path.exists(os.path.join(folder, "BDMV/index.bdmv")))
+    launching = threading.Lock()
+
+    def arrive(disc, setting):
+        with launching:                     # 靠前后的进程列表认新进程，不能同时启动
+            app = App(disc, "-skipOpening", setting)
+        try:
+            start = app.wait(lambda s: s["phase"] == "playing", 40) and time.time()
+            # 有的碟把 First Play 也标成菜单类，它是最后一个标题
+            state = app.wait(lambda s: s["length"] >= 120_000 or s["menu"] and s["title"] != s["titles"] - 1, 90)
+            took = time.time() - (start or 0)
+            time.sleep(4)                   # 到了之后不能再跳
+            return state and state["title"], took, app.state()["title"], sum("segment skipped" in l for l in app.lines())
+        finally:
+            app.quit()
+
+    def one(disc):
+        (plain, slow, _, none), (skipped, fast, later, count) = arrive(disc, "NO"), arrive(disc, "YES")
+        ok = plain is not None and plain == skipped == later and none == 0 and fast < 4
+        return ok, os.path.relpath(disc, root), f"关 标题 {plain} {slow:.1f} 秒，开 标题 {skipped} {fast:.1f} 秒，跳了 {count} 段"
+
+    with ThreadPoolExecutor(int(parallel)) as pool:
+        rows = []
+        for row in pool.map(one, discs):
+            rows.append(row)
+            print("PASS" if row[0] else "FAIL", *row[1:], sep="  ", flush=True)
+    print(f"{sum(r[0] for r in rows)}/{len(rows)}")
 
 
 if __name__ == "__main__":
