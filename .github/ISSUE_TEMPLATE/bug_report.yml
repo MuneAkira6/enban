@@ -22,7 +22,7 @@ body:
     id: versions
     attributes:
       label: Versions
-      placeholder: Enban 0.1.0, macOS 27.3, Mac mini M6
+      placeholder: Enban 0.2.0, macOS 27.3, Mac mini M6
     validations:
       required: true
   - type: dropdown

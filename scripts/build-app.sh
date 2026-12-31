@@ -3,7 +3,7 @@
 # 用法：sh scripts/build-app.sh
 set -eu
 cd "$(dirname "$0")/.."
-VERSION=0.1.0
+VERSION=0.2.0
 BUILD=$((63 + $(git rev-list --count HEAD)))     # 公开前的历史有 63 个提交，接着数
 [ -s vendor/vlc/plugins/plugins.dat ] || { echo "先跑 sh scripts/setup-vlc.sh" >&2; exit 1; }
 swift build -c release -q
