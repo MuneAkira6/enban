@@ -526,7 +526,7 @@ def v7(missing, encrypted, notdisc):
     """放不了的三种：缺文件、保护后端缺失、没有碟结构。各自写明原因，不是黑屏。"""
     ok = True
     for folder, expected in ((missing, "alert missing"), (encrypted, "alert needsAACS"), (notdisc, "alert notDisc")):
-        app = App(folder)
+        app = App(folder, "-EnbanAACSProviderPath", "")     # 不使用后端；没设过的话，装着 MakeMKV 就会自动用它
         time.sleep(4)
         lines = [l for l in app.lines() if " alert " in l]
         ok = ok and any(expected in l for l in lines)
